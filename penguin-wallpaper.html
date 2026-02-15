@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خلفية البطريق التفاعلية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e8ba3 100%);
+        }
+
+        /* ⭐ حاوية محكمة للخلفية (نسبة 16:10 لـ 1920×1200) */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            padding-bottom: 62.5%; /* 1200 / 1920 = 0.625 */
+            overflow: hidden;
+            max-height: 100vh;
+        }
+
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('window-background.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: 20; /* الخلفية فوق البطريق */
+            pointer-events: none; /* للسماح بالتفاعل مع البطريق من خلال الخلفية */
+        }
+
+        /* الخلفية الخلفية (الأبعد - خلف كل شيء) */
+        .background-image-back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('back-background.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: 1; /* خلف البطريق والخلفية الأمامية */
+        }
+
+        /* الطبقة البيضاء (النافذة) - خلف البطريق وأمام الخلفية الخلفية */
+        .white-window {
+            position: absolute;
+            /* حساب الموقع النسبي من البطريق:
+               موقع النافذة الأصلي: 1386, 516
+               موقع البطريق: 1285, 470
+               الفرق: 101, 46
+            */
+            left: calc(101 / 287 * 100%);      /* 35.19% من عرض البطريق */
+            top: calc(46 / 347 * 100%);        /* 13.26% من ارتفاع البطريق */
+            width: calc(77 / 287 * 100%);      /* 26.83% من عرض البطريق */
+            height: calc(45 / 347 * 100%);     /* 12.97% من ارتفاع البطريق */
+            background-image: url('white-window.png');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -2; /* خلف العيون (-1) والبطريق (1) */
+        }
+
+        /* ⭐ البطريق - موضع دقيق بناءً على بيانات GIMP */
+        .penguin-container {
+            position: absolute;
+            left: calc(1285 / 1920 * 100%);     /* 66.93% */
+            top: calc(470 / 1200 * 100%);       /* 39.17% */
+            width: calc(287 / 1920 * 100%);     /* 14.95% من عرض الخلفية */
+            transition: top 0.4s ease-out,
+                        opacity 0.4s ease;
+            z-index: 10;
+        }
+
+        .penguin-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            position: relative;
+            z-index: 1; /* البطريق فوق العيون */
+        }
+
+        /* ⭐ العيون - بنسب مئوية دقيقة من حجم البطريق */
+        .penguin-eye-image {
+            position: absolute;
+            transition: transform 0.15s ease-out;
+            pointer-events: none;
+            z-index: -1; /* العيون خلف البطريق */
+        }
+
+        /* العين اليسرى - تحريك للفوق قليلاً جداً أكثر */
+        .penguin-eye-image.left {
+            top: calc(58 / 347 * 100%);        /* 16.71% - للفوق أكثر (كان 60) */
+            left: calc(150 / 287 * 100%);      /* 52.26% - بدون تغيير */
+            width: calc(17.5 / 287 * 100%);    /* 6.10% */
+            height: calc(19.5 / 347 * 100%);   /* 5.62% */
+        }
+
+        /* العين اليمنى - تحريك للفوق قليلاً جداً أكثر */
+        .penguin-eye-image.right {
+            top: calc(61 / 347 * 100%);        /* 17.58% - للفوق أكثر (كان 63) */
+            left: calc(110 / 287 * 100%);      /* 38.33% - بدون تغيير */
+            width: calc(13 / 287 * 100%);      /* 4.53% */
+            height: calc(18 / 347 * 100%);     /* 5.19% */
+        }
+    </style>
+</head>
+<body>
+    <!-- الحاوية المحكمة للخلفية -->
+    <div class="background-container">
+        <!-- الخلفية الخلفية (الأبعد) -->
+        <div class="background-image-back"></div>
+        
+        <!-- البطريق -->
+        <div class="penguin-container" id="penguinContainer">
+            <!-- الطبقة البيضاء داخل البطريق -->
+            <div class="white-window"></div>
+            
+            <img src="penguin.png" alt="Penguin" class="penguin-image">
+            <img src="eye-left.png" alt="Left Eye" class="penguin-eye-image left" id="leftEye">
+            <img src="eye-right.png" alt="Right Eye" class="penguin-eye-image right" id="rightEye">
+        </div>
+        
+        <!-- الخلفية الأمامية -->
+        <div class="background-image"></div>
+    </div>
+
+    <script>
+        const penguinContainer = document.getElementById('penguinContainer');
+        const leftEye = document.getElementById('leftEye');
+        const rightEye = document.getElementById('rightEye');
+
+        let mouseX = 0, mouseY = 0;
+
+        // تتبع حركة الماوس
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        // الحلقة الرئيسية للرسوم المتحركة
+        function animate() {
+
+            // حساب المسافة من البطريق
+            const penguinRect = penguinContainer.getBoundingClientRect();
+            const penguinCenterX = penguinRect.left + penguinRect.width / 2;
+            const penguinCenterY = penguinRect.top + penguinRect.height / 2;
+            const deltaX = mouseX - penguinCenterX;
+            const deltaY = mouseY - penguinCenterY;
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+
+            // ⭐ تفاعل البطريق: ينزل تدريجياً عند الاقتراب
+            if (distance < 300) {
+                const hideRatio = (300 - distance) / 300;
+                const moveDown = hideRatio * 150;
+                
+                // حساب الموضع الأصلي ثم إضافة الحركة للأسفل
+                const originalTop = 470 / 1200 * 100; // النسبة المئوية الأصلية
+                penguinContainer.style.top = `calc(${originalTop}% + ${moveDown}px)`; // + للنزول للأسفل
+                penguinContainer.style.opacity = Math.max(0.4, 1 - hideRatio * 0.6);
+            } else {
+                penguinContainer.style.top = `calc(${470 / 1200 * 100}%)`;
+                penguinContainer.style.opacity = '1';
+            }
+
+            // ⭐ العيون تتبع المؤشر
+            if (leftEye && rightEye) {
+                const eyeRange = 6.5;
+
+                // حساب موقع وزاوية العين اليسرى
+                const leftRect = leftEye.getBoundingClientRect();
+                const leftCenterX = leftRect.left + leftRect.width / 2;
+                const leftCenterY = leftRect.top + leftRect.height / 2;
+                const leftAngle = Math.atan2(mouseY - leftCenterY, mouseX - leftCenterX);
+                const leftDistance = Math.sqrt(
+                    Math.pow(mouseX - leftCenterX, 2) + 
+                    Math.pow(mouseY - leftCenterY, 2)
+                );
+                const leftMove = Math.min(eyeRange, leftDistance / 50);
+
+                // حساب موقع وزاوية العين اليمنى
+                const rightRect = rightEye.getBoundingClientRect();
+                const rightCenterX = rightRect.left + rightRect.width / 2;
+                const rightCenterY = rightRect.top + rightRect.height / 2;
+                const rightAngle = Math.atan2(mouseY - rightCenterY, mouseX - rightCenterX);
+                const rightDistance = Math.sqrt(
+                    Math.pow(mouseX - rightCenterX, 2) + 
+                    Math.pow(mouseY - rightCenterY, 2)
+                );
+                const rightMove = Math.min(eyeRange, rightDistance / 50);
+
+                // تطبيق الحركة
+                leftEye.style.transform = `translate(${Math.cos(leftAngle) * leftMove}px, ${Math.sin(leftAngle) * leftMove}px)`;
+                rightEye.style.transform = `translate(${Math.cos(rightAngle) * rightMove}px, ${Math.sin(rightAngle) * rightMove}px)`;
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // بدء الرسوم المتحركة
+        animate();
+    </script>
+</body>
+</html>
